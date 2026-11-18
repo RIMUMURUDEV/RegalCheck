@@ -1,0 +1,214 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RegalCheck · Filialanalyse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a34;background:#f2f5f2;font:15px/1.5 system-ui,sans-serif;--g:#006e59;--t:#536d66}header{background:#0b3730;color:white}main,.head{max-width:1220px;margin:auto;padding:0 32px}.head,.row,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head{min-height:78px;justify-content:space-between}.brand{font-size:23px;font-weight:720;letter-spacing:-1px;display:flex;gap:10px;align-items:center}.icon{display:flex;gap:3px;align-items:end;transform:skew(-12deg)}i{display:inline-block;width:7px;background:#baf179;height:16px;border-radius:2px}i+i{height:25px}i+i+i{height:20px}button,select{font:inherit;font-weight:550;color:inherit;padding:10px 15px;border-radius:9px;border:1px solid #d6e0da;background:white;cursor:pointer;font-size:14px}button:hover,select:hover{border-color:var(--g);background:#effaf4}nav{gap:4px}nav button{background:none;color:#c4d6ce;border:0}nav button.on,nav button:hover{background:#275249;color:white}.pill{font-size:12px;font-weight:600;background:#e4f4ea;color:#086650;padding:5px 10px;border-radius:16px}.head .pill{color:#def0b9;background:#29544b}.row{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.4px}small,.hint,footer{font-size:13px;color:var(--t)}.top{margin:30px 0 20px}.tools{gap:8px}.grid,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}.pair{grid-template-columns:1.9fr 1fr}.card{background:white;border:1px solid #dfe7df;border-radius:17px;padding:22px;min-width:0}.value{font-size:29px;font-weight:680;letter-spacing:-1px;margin:6px 0;font-variant-numeric:tabular-nums}.accent{background:#ceef9f;border-color:#ceef9f}.dark,.primary{background:#0b493e;color:white}.dark small,.dark .hint{color:#ccdfda}.primary:hover{background:#07604d}.dark button{background:#cef497;border:none;color:#16382d}.dark .value{font-size:42px;color:#d4fc9f}.dark p{margin:12px 0 22px}.legend{display:flex;gap:15px;font-size:12px;color:var(--t);margin:14px 0 0}.dot{display:inline-block;width:10px;height:10px;background:#007861;border-radius:50%;margin-right:5px}.orange{background:#d07830}svg{display:block;width:100%;overflow:visible}svg text{font:12px system-ui;fill:#587168}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #edf1ed;padding:12px 10px}th{font-size:12px;color:#546d65}td:first-child,th:first-child{text-align:left;padding-left:0}tr:last-child td{border:0}.link{padding:0;background:none;color:var(--g);border:none}.warn{color:#9e4b16;background:#fff0df}.control{display:block;margin:20px 0}input{width:100%;accent-color:var(--g)}b{font-weight:640}footer{margin:25px 0 32px}.split{display:grid;grid-template-columns:1fr 1.8fr;gap:16px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}details p{margin:14px 0;max-width:90ch}.bar{height:10px;border-radius:6px;background:#e5eee9;overflow:hidden;margin:6px 0 13px}.bar div{background:#178069;height:100%}.chart{min-width:490px}.list{margin-top:16px}.pad{margin-top:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.pair,.split{grid-template-columns:1fr}.head{padding:14px 18px}.head nav{order:3;width:100%}main{padding:0 14px}.card{padding:15px}.value{font-size:23px}.grid{gap:8px}h1{font-size:26px}select{max-width:100%}.tools{max-width:100%}.top{margin-top:18px}nav button{padding:8px}small{font-size:12px}}
+@media print{header,.tools,button,details,.control input{display:none!important}.card{break-inside:avoid}body{background:white}*{print-color-adjust:exact}main{padding:0}.scroll{overflow:visible}table{font-size:11px}}
+</style>
+<header><div class="head"><div class="brand"><span class="icon"><i></i><i></i><i></i></span>RegalCheck</div><nav><button onclick="go(0)">Überblick</button><button onclick="go(1)">Bestellplanung</button><button onclick="go(2)">Filialvergleich</button></nav><span class="pill">● &nbsp; Synthetische Daten</span></div></header>
+<main><div class="top row"><div><h1 id="title"></h1><p class="hint" id="subtitle"></p></div><div class="tools"><select id="shop" aria-label="Filiale"></select><select id="item" aria-label="Artikel"></select><button onclick="download()">CSV ↓</button><button onclick="print()">Drucken</button></div></div><div id="view"></div>
+<details class="card"><summary>Wie entstehen die Zahlen?</summary>
+<p><b>Datenbasis.</b> 20 fiktive Filialen, 20 Artikel und je 730 Kalendertage ab 18.12.2024. Jede Reihe wird lokal aus einem festen Startwert erzeugt. Die Tagesbestände der Historie sind unabhängig. Es gibt keine realen Unternehmensdaten. Sonntage und ausgewählte Feiertage sind geschlossen.</p>
+<p><b>Prognose.</b> Eine Ridge-Regression schätzt den regulären Absatz aus Wochentag, Jahreszeit und Trend. Aktions- und Ausverkaufstage fehlen im Training und im Fehlertest. Der Test umfasst die letzten 56 Kalendertage, das Testmodell kennt nur die Zeit davor. Der mittlere absolute Fehler (MAE) bezieht sich auf die auswertbaren Tage. Das Planmodell nutzt die gesamte Historie. Ausverkauf kann die Schätzung nach unten verzerren.</p>
+<p><b>Planung.</b> Der Anfangsbestand ist eine freie Annahme. Eine Lieferung kommt morgens, auch an Schließtagen. Alte Ware hat die halbe Haltbarkeit, aufgerundet. Sie wird zuerst verkauft. Restware verfällt jeweils abends am letzten Haltbarkeitstag. Der Vorschlag summiert die ungedeckte Nachfrage innerhalb der Haltbarkeit der Lieferung und der sieben Plantage. Kein Sicherheitsbestand.</p>
+<p><b>Preiswirkung.</b> Nachfrage = Prognose × (neuer Preis / Listenpreis) hoch −1,4. Die Elastizität ist frei angenommen. Der Vergleich nutzt denselben Anfangsbestand und eine sofortige Lieferung zum Listenpreis gemäß Vorschlag. Rohertrag nach Abschriften = Umsatz − Einkaufskosten der verkauften und entsorgten Ware. Restbestände behalten ihren Wert. Fixkosten und Steuern bleiben unberücksichtigt.</p></details>
+<footer>RegalCheck · Keine realen Bestelldaten · Stand der Simulation 18.12.2026</footer></main>
+<script>"use strict";
+const stores=['Würzburg','Nürnberg','Ingolstadt','München','Regensburg','Augsburg','Bamberg','Bayreuth','Fürth','Passau','Landshut','Erlangen','Coburg','Hof','Ansbach','Würzburg Süd','Nürnberg Ost','München West','Ingolstadt Nord','Regensburg Süd'];
+// Artikel, Einheit, Verkaufspreis, Einkaufspreis, täglicher Grundbedarf, Haltbarkeit bei Anlieferung
+const products=[
+ ['Vollmilch','1 l',1.29,.85,82,6],['Naturjoghurt','500 g',1.59,.94,54,10],['Erdbeeren','500 g',3.49,2.1,34,2],['Dinkelbrot','750 g',3.79,1.88,44,2],['Eier','10 Stück',3.29,1.98,39,16],
+ ['Bananen','1 kg',1.99,1.1,70,4],['Mozzarella','125 g',1.19,.7,35,9],['Kopfsalat','1 Stück',1.49,.76,31,2],['Butter','250 g',2.49,1.75,28,21],['Gurken','1 Stück',1.19,.65,48,5],
+ ['Haferdrink','1 l',1.79,1,29,60],['Äpfel','1 kg',2.49,1.3,48,14],['Tomaten','500 g',2.29,1.25,38,5],['Speisequark','250 g',1.19,.78,25,9],['Orangensaft','1 l',2.99,1.85,27,30],
+ ['Hähnchenbrust','400 g',5.49,3.8,28,3],['Lachsfilet','250 g',6.99,4.7,17,3],['Käse','200 g',2.79,1.6,36,14],['Brötchen','1 Stück',.49,.19,150,1],['Trauben','500 g',2.89,1.9,22,4]
+];
+const N=730, DAY=86400000, date=i=>new Date(Date.UTC(2026,11,18)+(i-N)*DAY);
+const holidays=['01-01','01-06','05-01','10-03','11-01','12-25','12-26','2025-04-18','2025-04-21','2025-05-29','2025-06-09','2025-06-19','2026-04-03','2026-04-06','2026-05-14','2026-05-25','2026-06-04'];
+function closed(i){
+ const d=date(i),key=d.toISOString().slice(0,10);
+ return d.getUTCDay()===0||holidays.includes(key)||holidays.includes(key.slice(5));
+}
+const sum=(a,f=x=>x)=>a.reduce((s,x,j)=>s+f(x,j),0);
+function series(store,p){
+ let seed=127+store*91+p*173;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const [, ,price,cost,base,life]=products[p];
+ const rows=[];
+ for(let i=0;i<N;i++){
+  const season=Math.sin((i-60)*2*Math.PI/365.25);
+  const mean=base*(1+0.22*Math.sin(store*4+p))*(1+season*(p===2?.55:.12))*
+   [0,1.02,.92,.89,.98,1.18,1.37][date(i).getUTCDay()]*(1+.08*i/N);
+  const promo=rand()<.085, demand=closed(i)?0:Math.round(mean*(promo?1.32:1)*(.78+.44*rand()));
+  const available=demand?Math.ceil(mean*(rand()<.14?.68:1.26)):0;
+  const sold=Math.min(available,demand), waste=Math.round((available-sold)*rand()/life);
+  rows.push({i,sold,available,waste,promo,revenue:sold*(promo?Math.round(price*85)/100:price),out:sold>0&&sold===available});
+ }
+ return rows;
+}
+// Ridge-Regression mit sieben Kalendermerkmalen und Trend. Keine zukünftigen Beobachtungen.
+function features(i){
+ const dow=date(i).getUTCDay(),angle=2*Math.PI*i/365.25;
+ return [1,...[2,3,4,5,6].map(d=>+(dow===d)),Math.sin(angle),Math.cos(angle),i/N];
+}
+function train(rows,end){
+ const size=9, a=Array.from({length:size},(_,i)=>Array.from({length:size+1},(_,j)=>+(i===j&&i!==0)*.25));
+ for(const r of rows){
+  if(r.i>=end||r.out||r.promo||!r.available)continue;
+  const x=features(r.i);
+  for(let i=0;i<size;i++){
+   for(let j=0;j<size;j++)a[i][j]+=x[i]*x[j];
+   a[i][size]+=x[i]*r.sold;
+  }
+ }
+ for(let i=0;i<size;i++){
+  const pivot=a[i][i];
+  if(!pivot)throw Error('Zu wenige Beobachtungen');
+  for(let j=i;j<=size;j++)a[i][j]/=pivot;
+  for(let k=0;k<size;k++)if(k!==i){
+   const f=a[k][i];
+   for(let j=i;j<=size;j++)a[k][j]-=f*a[i][j];
+  }
+ }
+ return i=>closed(i)?0:Math.max(0,Math.round(sum(features(i),(x,j)=>x*a[j][size])));
+}
+function review(rows){
+ const forecast=train(rows,N-56);
+ const test=rows.slice(-56).filter(r=>r.available&&!r.out&&!r.promo);
+ return {n:test.length,mae:sum(test,r=>Math.abs(forecast(r.i)-r.sold))/test.length};
+}
+// Eine Lieferung. Alte Ware verlässt das Regal zuerst.
+function simulate(p,predict,stock,order,delay,change){
+ const [, ,price,cost,,life]=products[p], unit=Math.round(price*(100+change))/100;
+ let fresh=0,old=stock,days=[];
+ for(let d=0;d<7;d++){
+  if(d===delay)fresh+=order;
+  const demand=Math.round(predict(N+d)*(unit/price)**-1.4);
+  const sold=Math.min(demand,old+fresh), used=Math.min(sold,old);
+  old-=used;fresh-=sold-used;
+  let waste=0;
+  if(d+1>=Math.ceil(life/2)){waste+=old;old=0}
+  if(d-delay+1>=life){waste+=fresh;fresh=0}
+  days.push({d,demand,sold,waste,rest:old+fresh,missing:demand-sold});
+ }
+ const sold=sum(days,x=>x.sold),waste=sum(days,x=>x.waste);
+ return {days,sold,waste,revenue:sold*unit,missing:sum(days,x=>x.missing),margin:sold*(unit-cost)-waste*cost,rest:old+fresh};
+}
+function suggest(p,predict,stock,delay,change){
+ const run=simulate(p,predict,stock,0,delay,change);
+ return sum(run.days.slice(delay,delay+products[p][5]),x=>x.missing);
+}
+</script><script>const el=id=>document.getElementById(id);
+const money=x=>x.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const fmt=i=>date(i).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
+let page=0,store=0,p=0,rows,predict,quality,stock,change,order,delay,output;
+const card=(label,x,sub,style='')=>'<section class="card '+style+'"><small>'+label+'</small><div class="value">'+x+'</div><small>'+sub+'</small></section>';
+function table(head,body){
+ return '<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const choose=(v,key)=>'<button class="link" onclick="selectRow('+key+')">'+v+' ↗</button>';
+function selectRow(index){
+ if(page===2)el('shop').value=index;else el('item').value=index;
+ load();go(0)
+}
+function load(){
+ store=+el('shop').value;p=+el('item').value;
+ rows=series(store,p);predict=train(rows,N);quality=review(rows);
+ reset();
+}
+function reset(){
+ stock=Math.round(products[p][4]*.6);change=0;delay=0;
+ order=suggest(p,predict,stock,delay,change);
+}
+function go(n){page=n;render();window.scrollTo(0,0)}
+function plot(){
+ const data=rows.slice(-28).map(r=>r.sold).concat(Array.from({length:7},(_,i)=>predict(N+i)));
+ const top=Math.ceil(Math.max(...data)/40)*40;
+ const x=i=>36+i*18.6,y=v=>190-v*156/top;
+ const points=(s,e)=>data.slice(s,e).map((v,i)=>x(i+s)+','+y(v)).join(' ');
+ let g='<svg viewBox="0 0 690 225" class="chart" role="img" aria-label="Absatz und Prognose in Stück"><rect x="548" width="133" y="12" height="178" rx="6" fill="#fff6e8"/>';
+ for(let i=0;i<5;i++){
+  const v=i*top/4;
+  g+='<path d="M36 '+y(v)+' H680" stroke="#dee8e3"/><text x="29" text-anchor="end" y="'+(y(v)+4)+'">'+v+'</text>'
+ }
+ g+='<polygon points="36,190 '+points(0,28)+' '+x(27)+',190" fill="#d9f3e7" opacity=".8"/><polyline points="'+points(0,28)+'" fill="none" stroke="#007861" stroke-width="2.6"/><polyline points="'+points(27,35)+'" fill="none" stroke="#ce711e" stroke-width="2.6" stroke-dasharray="6 4"/>';
+ data.forEach((v,i)=>{
+  if(i%7===0||i===34)g+='<text x="'+x(i)+'" y="213" text-anchor="middle">'+fmt(N-28+i)+'</text>';
+  g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.7" fill="'+(i<28?'#007861':'#ce711e')+'" stroke="white"><title>'+fmt(N-28+i)+' · '+v+' Stück</title></circle>';
+ });
+ return '<div class="scroll">'+g+'</svg></div>'
+}
+function overview(){
+ const last=rows.slice(-28),prev=rows.slice(-56,-28),sales=a=>sum(a,r=>r.sold),rev=sum(last,r=>r.revenue);
+ const count=last.filter(r=>r.out).length, sold=sales(last),waste=sum(last,r=>r.waste);
+ const need=sum(Array.from({length:7},(_,i)=>predict(N+i)));
+ const head=['Datum','Status','Bestand morgens','Verkauft','Abschriften','Umsatz EUR'];
+ output=[head,...rows.map(r=>[date(r.i).toISOString().slice(0,10),closed(r.i)?'Geschlossen':r.promo?'Aktion':'Regulär',r.available,r.sold,r.waste,r.revenue.toFixed(2)])];
+ const ranking=products.map((a,j)=>{
+  const t=series(store,j).slice(-28);
+  return [choose(a[0],j),sales(t),money(sum(t,r=>r.revenue)),sum(t,r=>r.waste),t.filter(r=>r.out).length]
+ }).sort((a,b)=>b[4]-a[4]);
+ el('view').innerHTML='<div class="grid">'+card('Absatz · Stück',sold,(100*(sold/sales(prev)-1)).toFixed(1).replace('.',',')+' % zur Vorperiode','accent')+card('Umsatz',money(rev),'inkl. Aktionspreise')+card('Ausverkauf',count+' Tage','Öffnungstage ohne Restbestand')+card('Abschriften',money(waste*products[p][3]),waste+' Stück zum Einkaufspreis')+'</div>'+
+ '<div class="pair"><section class="card"><div class="row"><h2>Absatzverlauf</h2><span class="pill">Stück pro Tag</span></div><div class="legend"><span><span class="dot"></span>Letzte 28 Tage</span><span><span class="dot orange"></span>Prognose</span></div>'+plot()+'<small>Nullwerte an Schließtagen · Maus über einen Punkt für Details.</small></section>'+
+ '<section class="card dark"><small>PROGNOSE &nbsp; / &nbsp; 18.–24. DEZEMBER</small><div class="value">'+need+' Stück</div><h2>'+products[p][0]+' · '+products[p][1]+'</h2><p>Im Rücktest lag die Prognose an '+quality.n+' vergleichbaren Tagen im Mittel um '+quality.mae.toFixed(1).replace('.',',')+' Stück daneben.</p><button onclick="go(1)">Bestellung simulieren →</button></section></div>'+
+ '<section class="card"><h2>Sortiment · '+stores[store]+'</h2><p class="hint">Alle Artikel nach Ausverkaufstagen · 20.11.–17.12.2026</p>'+table(['Artikel','Absatz','Umsatz','Abschriften (Stk.)','Ausverkaufstage'],ranking)+'</section>'
+}
+function slider(id,label,max,value,min=0){
+ return '<label class="control"><div class="row">'+label+'<b id="'+id+'Val">'+value+'</b></div><input type="range" min="'+min+'" max="'+max+'" id="'+id+'" value="'+value+'" oninput="update()"></label>'
+}
+function planner(){
+ const a=products[p];
+ el('view').innerHTML='<div class="split"><div class="card"><div class="row"><h2>Szenario</h2><button onclick="reset();planner()">Zurücksetzen</button></div><p class="hint pad">Listenpreis '+money(a[2])+' · Einkauf '+money(a[3])+'<br>Haltbarkeit ab Lieferung: '+a[5]+' Tage</p>'+
+ slider('inventory','Anfangsbestand',a[4]*6,stock)+slider('price','Preisänderung',25,change,-25)+slider('wait','Lieferverzug',6,delay)+slider('amount','Liefermenge',a[4]*20,order)+'<button class="primary" id="apply" onclick="applyOrder()"></button><p class="hint pad">Eine Lieferung in sieben Tagen. Bei kurzer Haltbarkeit kann eine weitere Lieferung nötig sein.</p></div><div class="card" id="result"></div></div><div class="card list" id="days"></div>'
+ update()
+}
+function applyOrder(){el('amount').value=suggest(p,predict,stock,delay,change);update()}
+function update(){
+ [stock,change,delay,order]=['inventory','price','wait','amount'].map(k=>+el(k).value);
+ const prices=products[p];
+ el('inventoryVal').textContent=stock+' Stk.';
+ el('priceVal').textContent=change+' % · '+money(Math.round(prices[2]*(100+change))/100);
+ el('waitVal').textContent=fmt(N+delay);
+ el('amountVal').textContent=order+' Stk.';
+ const base=suggest(p,predict,stock,0,0),b=simulate(p,predict,stock,base,0,0),s=simulate(p,predict,stock,order,delay,change);
+ el('apply').textContent='Vorschlag übernehmen · '+suggest(p,predict,stock,delay,change)+' Stk.';
+ const diff=s.margin-b.margin;
+ el('result').innerHTML='<h2>Ergebnis nach sieben Tagen</h2><div class="value">'+money(s.margin)+'</div><span class="pill '+(diff<-.001?'warn':'')+'">'+money(diff)+' zur Basis</span><p class="hint pad">Rohertrag nach Abschriften · angenommene Preiselastizität −1,4</p>'+table(['Kennzahl','Basis','Szenario'],[['Liefermenge',base,order],['Umsatz',money(b.revenue),money(s.revenue)],['Verkauft',b.sold,s.sold],['Fehlmenge',b.missing,s.missing],['Abschriften',b.waste,s.waste],['Restbestand',b.rest,s.rest],['Rohertrag nach Abschriften',money(b.margin),money(s.margin)]])+'<p class="hint pad">Basis: Lieferung am 18.12. zum Listenpreis. Die Berechnung ist eine Simulation, keine garantierte Ersparnis.</p>';
+ const head=['Datum','Nachfrage','Verkauft','Fehlmenge','Abschriften','Restbestand'];
+ const list=s.days.map(r=>[fmt(N+r.d)+(closed(N+r.d)?' geschlossen':''),r.demand,r.sold,r.missing,r.waste,r.rest]);
+ el('days').innerHTML='<h2>Tagesbilanz · Stück</h2>'+table(head,list);
+ output=[['Artikel','Filiale','Startbestand','Preisänderung %','Verzug Tage','Liefermenge','Rohertrag EUR',...head],...list.map(r=>[products[p][0],stores[store],stock,change,delay,order,s.margin.toFixed(2),...r])]
+}
+function compare(){
+ const list=stores.map((name,i)=>{
+  const r=series(i,p).slice(-28);
+  return [name,sum(r,x=>x.sold),sum(r,x=>x.revenue),sum(r,x=>x.waste),r.filter(x=>x.out).length,i]
+ }).sort((a,b)=>b[4]-a[4]||b[1]-a[1]);
+ const head=['Filiale','Absatz','Umsatz','Abschriften (Stk.)','Ausverkaufstage'];
+ output=[head,...list.map(r=>[r[0],r[1],r[2].toFixed(2),r[3],r[4]])];
+ el('view').innerHTML=mapView(list)+'<section class="card"><h2>Wo lohnt sich ein Blick auf die Bestände?</h2><p class="hint pad">20 Filialen · '+products[p][0]+' · Häufiger Ausverkauf ist ein Prüfhinweis. Der genaue Zeitpunkt ist aus den Tagesdaten unbekannt.</p>'+table(head,list.map(r=>[choose(r[0],r[5]),r[1],money(r[2]),r[3],'<span class="pill '+(r[4]>=5?'warn':'')+'">'+r[4]+'</span>']))+'</section>'
+}
+function render(){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===page));
+ el('shop').hidden=page===2;
+ el('title').textContent=['Filialübersicht','Bestellplanung','Filialvergleich'][page];
+ el('subtitle').textContent=(page!==2?stores[store]+' · ':'')+products[p][0]+' · '+(page===1?'18.–24.12.2026':'20.11.–17.12.2026');
+ [overview,planner,compare][page]();
+}
+function download(){
+ const data=output.map(r=>r.join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));
+ a.download='RegalCheck_'+['Historie','Szenario','Vergleich'][page]+'_'+products[p][0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+for(const [id,names] of [['shop',stores],['item',products.map(a=>a[0]+' · '+a[1])]]){
+ el(id).innerHTML=names.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('');
+ el(id).onchange=()=>{load();render()}
+}
+load();render();
+function mapView(list){
+ // Schematische Lage, benachbarte Standorte zur Lesbarkeit versetzt.
+ const coords=[[85,142],[295,201],[298,338],[310,456],[450,303],[140,410],[247,102],[395,100],[185,212],[642,368],[480,400],[270,155],[258,42],[455,46],[89,260],[86,189],[409,200],[195,467],[295,288],[455,350]];
+ return '<section class="pair list"><div class="card"><h2>Filialnetz · Bayern</h2><small>Schematisch · Filiale auswählen für Details</small><svg viewBox="0 0 720 510" style="background:#f5f8f5;margin-top:12px;border-radius:12px"><path d="M56 126L230 25L473 26L694 365L489 462L188 498L52 280Z" fill="#e7efe6"/>'+list.map(r=>{
+ const [x,y]=coords[r[5]];
+ return '<g tabindex="0" role="button" aria-label="'+r[0]+'" style="cursor:pointer" onclick="selectRow('+r[5]+')" onkeydown="if(event.key===\'Enter\')this.onclick()"><circle cx="'+x+'" cy="'+y+'" r="14" fill="'+(r[4]>=5?'#aa561a':'#007861')+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" style="fill:white;font-size:15px">'+r[4]+'</text><text x="'+x+'" y="'+(y+29)+'" text-anchor="middle" style="font-size:14px;fill:#173a35">'+r[0]+'</text></g>'
+ }).join('')+'</svg></div><div class="card"><h2>Ausverkaufstage</h2><p class="hint pad">Orange ab fünf Tagen ohne Restbestand. Die Schwelle dient der Orientierung.</p>'+list.slice(0,5).map(r=>'<div class="row pad">'+r[0]+'<b>'+r[4]+'</b></div><div class="bar"><div style="width:'+100*r[4]/Math.max(1,list[0][4])+'%"></div></div>').join('')+'<small>Fünf häufigste Fälle · bei Gleichstand nach Absatz sortiert</small></div></section>'
+}
+</script></html>
