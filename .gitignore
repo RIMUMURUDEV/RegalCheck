@@ -1,0 +1,9 @@
+.venv/
+*.sqlite*
+__pycache__/
+*.log
+*.tmp
+*.zip
+*.pid
+*.pyc
+

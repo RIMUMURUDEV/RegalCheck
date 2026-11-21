@@ -2,7 +2,7 @@
 -- Die stündliche Bestandsbilanz wird vor dem Import in Python geprüft.
 WITH tage AS (
   SELECT markt, datum, SUM(verkauft) AS absatz,
-         MIN(CASE WHEN ende = 0 THEN stunde + 1 END) AS leer_ab,
+         MIN(CASE WHEN anfang = 0 THEN stunde WHEN ende = 0 THEN stunde + 1 END) AS leer_ab,
          SUM(CASE WHEN anfang = 0 THEN 1 ELSE 0 END) AS leere_stunden,
          MIN(ende) AS rest
   FROM stunden
@@ -27,3 +27,4 @@ SELECT t.markt, t.absatz, t.rest, t.leer_ab, t.leere_stunden,
 FROM tage AS t LEFT JOIN vergleich AS v ON v.markt=t.markt
 WHERE t.datum = :stichtag
 ORDER BY t.markt;
+
