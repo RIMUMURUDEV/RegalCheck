@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>RegalCheck · Projektvorstellung</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #163934;
+      background: #f4f6f7;
+      font:
+        clamp(16px, 1.58vw, 33px) / 1.45 "Segoe UI",
+        sans-serif;
+    }
+    section {
+      height: 100vh;
+      padding: 6vh 6vw 10vh;
+      display: none;
+      align-items: center;
+      gap: 4vw;
+    }
+    section.active {
+      display: flex;
+    }
+    section:first-child,
+    section:last-of-type {
+      background: #103634;
+      color: white;
+    }
+    div {
+      flex: 1;
+    }
+    small {
+      display: block;
+      color: #05826a;
+      font-size: 0.75em;
+      font-weight: 650;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    section:first-child small,
+    section:last-of-type small {
+      color: #c3ef9e;
+    }
+    h1,
+    h2 {
+      font-size: 2.1em;
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+      margin: 0.45em 0;
+    }
+    h1 {
+      font-size: 3.3em;
+    }
+    b {
+      color: #087b65;
+    }
+    p {
+      max-width: 45em;
+    }
+    img {
+      width: 53vw;
+      align-self: center;
+      max-height: 76vh;
+      object-fit: contain;
+    }
+    figure {
+      margin: 0;
+      width: 44vw;
+    }
+    figure p {
+      border-bottom: 1px solid #acc6bd;
+      padding-bottom: 1em;
+    }
+    nav {
+      position: fixed;
+      bottom: 2vh;
+      right: 4vw;
+      background: #d6efc5;
+      color: #142e2a;
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 15px;
+    }
+    button {
+      color: inherit;
+      border: 0;
+      background: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0 12px;
+    }
+    @media (max-width: 750px) {
+      section.active {
+        display: block;
+        overflow: auto;
+      }
+      img,
+      figure {
+        width: 100%;
+      }
+    }
+    @page {
+      size: landscape;
+      margin: 0;
+    }
+    @media print {
+      section,
+      section.active {
+        display: flex;
+        break-after: page;
+        print-color-adjust: exact;
+      }
+      nav {
+        display: none;
+      }
+      body {
+        font-size: 16px;
+      }
+    }
+  </style>
+  <section>
+    <div>
+      <small>Daten- und Prozessanalyse</small>
+      <h1>RegalCheck</h1>
+      <p>Wie viel Ware braucht eine Filiale, wenn der Absatz sinkt?</p>
+      <p>Absatzanalyse und Bestellplanung mit synthetischen Verkaufsdaten</p>
+    </div>
+    <img src="ansicht0.png" alt="Dashboard für Vollmilch" />
+  </section>
+  <section>
+    <div>
+      <small>01 / Ausgangsfrage</small>
+      <h2>Zwei Filialen verkaufen jeweils 24 statt 48 Packungen</h2>
+      <p>
+        Eine pauschale Halbierung der Bestellung könnte den Engpass in Filiale A
+        verschärfen.
+      </p>
+    </div>
+    <figure>
+      <p>
+        <b>Filiale A</b><br />Ab 12 Uhr ist der Bestand null. Zuerst Anlieferung
+        und Nachfüllung prüfen.
+      </p>
+      <p>
+        <b>Filiale B</b><br />36 Packungen bleiben übrig. Regal, Preis und
+        frühere Aktionen prüfen.
+      </p>
+      <p><b>Filiale C</b><br />48 Verkäufe entsprechen dem üblichen Absatz.</p>
+      <small>Fallstudie · 12. Dezember 2026</small>
+    </figure>
+  </section>
+  <section>
+    <div>
+      <small>02 / Datenqualität</small>
+      <h2>Jede Tagesbilanz muss aufgehen</h2>
+      <p>
+        Anfangsbestand und Lieferung entsprechen der Summe aus Verkäufen,
+        Abschriften und Endbestand.
+      </p>
+    </div>
+    <figure>
+      <p>
+        <b>Python</b> prüft CSV- und Excel-Zeilen auf ungültige Werte, Lücken
+        und Bestandssprünge.
+      </p>
+      <p>
+        <b>SQLite</b> speichert validierte Tage und aggregiert Kennzahlen für
+        Filialen und Artikel.
+      </p>
+      <p>
+        <b>Das Dashboard</b> zeigt Abweichungen und unterstützt die
+        Bestellplanung.
+      </p>
+    </figure>
+  </section>
+  <section>
+    <div>
+      <small>03 / Sortiment</small>
+      <h2>Welche Artikel brauchen Aufmerksamkeit?</h2>
+      <p>
+        ABC ordnet Artikel nach Umsatzanteil. XYZ beschreibt die Schwankung des
+        Absatzes.
+      </p>
+      <p>
+        Ein umsatzstarker Artikel mit unregelmäßigen Verkäufen verdient eine
+        engere Prüfung.
+      </p>
+    </div>
+    <img src="ansicht6.png" alt="ABC-XYZ-Matrix" />
+  </section>
+  <section>
+    <div>
+      <small>04 / Prognose</small>
+      <h2>Vier Verfahren im Wochenvergleich</h2>
+      <p>
+        Jede Prognose verwendet nur frühere Beobachtungen. Auf den auswertbaren
+        Testtagen entscheidet der mittlere absolute Fehler.
+      </p>
+      <p>
+        Bei der Vollmilch in Würzburg lag Ridge im gezeigten Beispiel im Mittel
+        um 8,64 Stück daneben.
+      </p>
+    </div>
+    <img src="ansicht5.png" alt="Rücktest der vier Modelle" />
+  </section>
+  <section>
+    <div>
+      <small>05 / Entscheidung</small>
+      <h2>Wann lohnt sich eine zweite Lieferung?</h2>
+      <p>
+        Der Plan berücksichtigt Haltbarkeit, Packgrößen, Lieferkosten und
+        Kapazität. Ein manueller Gegenentwurf macht Zielkonflikte sichtbar.
+      </p>
+      <p>Die Suche betrachtet eine begrenzte Auswahl zulässiger Pläne.</p>
+    </div>
+    <img src="ansicht4.png" alt="Lieferbedingungen und Tagesplan" />
+  </section>
+  <section>
+    <div>
+      <small>06 / Fazit</small>
+      <h2>Vor einer Bestellkürzung die Verfügbarkeit prüfen</h2>
+      <p>
+        Tagesdaten zeigen, wie viel verkauft wurde. Für die Schätzung
+        entgangener Verkäufe fehlen unter anderem der genaue
+        Ausverkaufszeitpunkt und Nachfüllzeiten.
+      </p>
+      <p>
+        Der nächste Praxistest wäre ein Vergleich mit echten Filialdaten und
+        dokumentierten Lieferzeiten.
+      </p>
+    </div>
+  </section>
+  <nav>
+    <button onclick="show(i-1)">←</button><span></span
+    ><button onclick="show(i+1)">→</button>
+  </nav>
+  <script>
+    let i = 0,
+      a = [...document.querySelectorAll("section")];
+    function show(n) {
+      i = Math.max(0, Math.min(a.length - 1, n));
+      a.forEach((s, j) => s.classList.toggle("active", i === j));
+      document.querySelector("span").textContent = i + 1 + " / " + a.length;
+    }
+    onkeydown = (e) => {
+      if (["ArrowRight", " "].includes(e.key)) show(i + 1);
+      if (e.key === "ArrowLeft") show(i - 1);
+    };
+    show(0);
+  </script>
+</html>

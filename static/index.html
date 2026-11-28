@@ -1,7 +1,41 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RegalCheck 2.0</title><link rel="stylesheet" href="/static/style.css"><script src="/static/lucide.js"></script></head>
-<body><aside><div class="brand"><i data-lucide="package-check"></i>RegalCheck</div><nav></nav><div class="version">RegalCheck 2.0 · Lokal</div></aside>
-<main><header><div><small id="crumb"></small><h1></h1></div><div class="actions"><button id="theme" title="Farbschema" aria-label="Farbschema"></button><button id="download"><i data-lucide="download"></i>Export</button></div></header>
-<div id="filters"></div><div id="status" role="status"></div><div id="view"></div>
-<footer>RegalCheck 2.0 · Lokale Verarbeitung</footer></main>
-<dialog id="modal"><button onclick="modal.close()" style="float:right">Schließen</button><div id="dialogBody"></div></dialog>
-<script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>RegalCheck 2.0</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/lucide.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand"><i data-lucide="package-check"></i>RegalCheck</div>
+      <nav></nav>
+      <div class="version">RegalCheck 2.0 · Lokal</div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <small id="crumb"></small>
+          <h1></h1>
+        </div>
+        <div class="actions">
+          <button id="theme" title="Farbschema" aria-label="Farbschema"></button
+          ><button id="download"><i data-lucide="download"></i>Export</button>
+        </div>
+      </header>
+      <div id="filters"></div>
+      <div id="status" role="status"></div>
+      <div id="view"></div>
+      <footer>
+        RegalCheck 2.0 · Lokale Verarbeitung
+      </footer>
+    </main>
+    <dialog id="modal">
+      <button onclick="modal.close()" style="float: right">Schließen</button>
+      <div id="dialogBody"></div>
+    </dialog>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
