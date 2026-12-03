@@ -42,3 +42,5 @@ Ein bekannter Datensatzname ergänzt weitere Artikel, Filialen oder direkt ansch
 ## Herkunft und Grenzen
 
 Die Demo verwendet fiktive Geschäftsdaten. Die 20 Standorte sind näherungsweise Stadtpositionen. Die geografische Grenze stammt aus [deutschlandGeoJSON](https://github.com/isellsoap/deutschlandGeoJSON/tree/main/2_bundeslaender), Datenquelle GIS-DATA. Symbole stammen aus [Lucide](docs/Lucide-LICENSE.txt). Es gibt keine Verbindung zu Warenwirtschaft, Kassensystem oder externen Kartendiensten. Für echte Bestellentscheidungen sind eine fachliche Prüfung der Annahmen und eine Validierung mit realen Daten erforderlich.
+
+Ein bereits im Hintergrund gestarteter lokaler Server auf dem Standardport kann nach Abschluss aller Importe mit Stop.cmd beendet werden.
