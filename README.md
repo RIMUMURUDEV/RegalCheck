@@ -1,12 +1,46 @@
 # RegalCheck 2.0
 
-RegalCheck unterstützt die Bestellplanung für Lebensmittel. Die Anwendung zeigt Verkäufe, mögliche Engpässe und Abschriften. Sie vergleicht vier Prognoseverfahren und simuliert Lieferungen für sieben Tage.
+**Absatzanalyse und Bestellplanung im Lebensmittelhandel**
 
-![Dashboard](docs/Ansicht0.png)
+Python 3.12 · SQLite · scikit-learn · Flask · JavaScript
+
+Zwei Filialen verkaufen jeweils 24 statt der üblichen 48 Packungen. Soll der Einkauf beide Bestellungen halbieren? Filiale A hat ab Mittag keinen Bestand mehr. Filiale B hat abends noch 36 Packungen im System. In A könnte eine Kürzung den Engpass verschärfen. In B lohnt sich zuerst ein Blick auf Regalbestand, Preis und Aktionen.
+
+RegalCheck untersucht diese Frage in einer [Fallstudie mit Stundendaten](fallstudie/Regalcheck.pdf). Die Webanwendung erweitert die Analyse auf **20 Filialen, 20 Artikel und 730 Tage**. Alle Beispieldaten sind synthetisch.
+
+[Projektpräsentation (PDF)](docs/RegalCheck-Vortrag.pdf) · [Architektur und Datenmodell](docs/Technik.md) · [Prüfprotokoll](docs/Tests.md) · [Installation](#start-unter-windows)
+
+![Dashboard mit Absatzverlauf und Prognose für Vollmilch in Würzburg](docs/Ansicht0.png)
+
+## Vom Datenimport zum Lieferplan
+
+| Schritt | Umsetzung |
+|---|---|
+| Daten prüfen | Python liest CSV und Excel ein. Bei doppelten Tagen, Lücken oder fehlerhaften Bestandsbilanzen wird der gesamte Import zurückgerollt. |
+| Engpässe erkennen | SQLite aggregiert Absatz, Umsatz, Abschriften und Ausverkaufstage. Die ABC-XYZ-Matrix ordnet Artikel nach Umsatzanteil und Absatzschwankung ein. |
+| Nachfrage schätzen | Vier Modelle werden in bis zu acht wöchentlichen Rücktests verglichen. Für jede Testwoche stehen nur frühere Verkäufe zum Training bereit. |
+| Lieferungen planen | Eine begrenzte Suche vergleicht Lieferpläne für sieben Tage unter Berücksichtigung von Haltbarkeit, Packgrößen, Budget und Lagerkapazität. |
+
+## Beispiel aus dem Rücktest
+
+Für Vollmilch in Würzburg lagen vor dem 18. Dezember 2026 insgesamt 39 auswertbare Testtage vor. Der mittlere absolute Fehler (MAE) gibt an, um wie viele Packungen eine Tagesprognose im Durchschnitt vom tatsächlichen Absatz abwich.
+
+| Verfahren | MAE in Packungen |
+|---|---:|
+| **Ridge-Regression** | **8,64** |
+| Saisonale Vergleichsprognose | 9,03 |
+| Random Forest | 9,08 |
+| Gleitender Mittelwert | 13,72 |
+
+In diesem Beispiel wählte die Anwendung Ridge für die folgende Woche. Ausverkaufstage fehlen im Training, weil der Bestand die Verkäufe begrenzt. Dadurch kann die Prognose besonders hohe Nachfrage unterschätzen. Die Ergebnisse gelten für diesen synthetischen Testzeitraum.
+
+| Modellvergleich | Filialvergleich |
+|---|---|
+| [![Ist-Werte und vier Prognosen](docs/Ansicht5.png)](docs/Ansicht5.png) | [![Filialkarte von Bayern](docs/Ansicht3.png)](docs/Ansicht3.png) |
 
 ## Start unter Windows
 
-1. ZIP vollständig in einen beschreibbaren Ordner entpacken. Python 3.12 mit dem Befehl python bereitstellen.
+1. [Projekt als ZIP herunterladen](https://github.com/RIMUMURUDEV/RegalCheck/archive/refs/heads/main.zip) und vollständig in einen beschreibbaren Ordner entpacken. Python 3.12 mit dem Befehl python bereitstellen.
 2. Start.cmd doppelt anklicken. Beim ersten Start werden die Pakete aus requirements.txt in .venv installiert. Dafür ist Internetzugang erforderlich. Der Aufbau der lokalen Datenbank kann einige Sekunden dauern.
 3. Im Browser http://127.0.0.1:5087 öffnen, falls kein Fenster erscheint. Das Konsolenfenster während der Nutzung geöffnet lassen. Zum Beenden im Serverfenster Strg+C drücken.
 
