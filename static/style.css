@@ -67,19 +67,13 @@ button,
   width: 31px;
   height: 31px;
 }
-nav small,
-.version {
+nav small {
   color: #97b1b1;
   font-size: 11px;
   display: block;
   padding: 18px 13px 8px;
   letter-spacing: 1.3px;
   text-transform: uppercase;
-}
-.version {
-  margin-top: auto;
-  letter-spacing: 0.3px;
-  text-transform: none;
 }
 button,
 input,
@@ -167,7 +161,6 @@ h3 {
 }
 small,
 p,
-footer,
 label,
 .klabel {
   color: var(--sub);
@@ -324,9 +317,6 @@ tr:hover td {
   border: 0;
   text-align: left;
 }
-footer {
-  padding: 10px 0 20px;
-}
 .chart {
   width: 100%;
   display: block;
@@ -413,8 +403,7 @@ dialog::backdrop {
     white-space: nowrap;
     width: auto;
   }
-  nav small,
-  .version {
+  nav small {
     display: none;
   }
   main {
@@ -452,8 +441,7 @@ dialog::backdrop {
 @media print {
   aside,
   button,
-  #filters,
-  footer {
+  #filters {
     display: none !important;
   }
   main {

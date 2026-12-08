@@ -11,7 +11,7 @@
 <p><b>Prognose.</b> Eine Ridge-Regression schätzt den regulären Absatz aus Wochentag, Jahreszeit und Trend. Aktions- und Ausverkaufstage fehlen im Training und im Fehlertest. Der Test umfasst die letzten 56 Kalendertage, das Testmodell kennt nur die Zeit davor. Der mittlere absolute Fehler (MAE) bezieht sich auf die auswertbaren Tage. Das Planmodell nutzt die gesamte Historie. Ausverkauf kann die Schätzung nach unten verzerren.</p>
 <p><b>Planung.</b> Der Anfangsbestand ist eine freie Annahme. Eine Lieferung kommt morgens, auch an Schließtagen. Alte Ware hat die halbe Haltbarkeit, aufgerundet. Sie wird zuerst verkauft. Restware verfällt jeweils abends am letzten Haltbarkeitstag. Der Vorschlag summiert die ungedeckte Nachfrage innerhalb der Haltbarkeit der Lieferung und der sieben Plantage. Kein Sicherheitsbestand.</p>
 <p><b>Preiswirkung.</b> Nachfrage = Prognose × (neuer Preis / Listenpreis) hoch −1,4. Die Elastizität ist frei angenommen. Der Vergleich nutzt denselben Anfangsbestand und eine sofortige Lieferung zum Listenpreis gemäß Vorschlag. Rohertrag nach Abschriften = Umsatz − Einkaufskosten der verkauften und entsorgten Ware. Restbestände behalten ihren Wert. Fixkosten und Steuern bleiben unberücksichtigt.</p></details>
-<footer>RegalCheck · Keine realen Bestelldaten · Stand der Simulation 18.12.2026</footer></main>
+</main>
 <script>"use strict";
 const stores=['Würzburg','Nürnberg','Ingolstadt','München','Regensburg','Augsburg','Bamberg','Bayreuth','Fürth','Passau','Landshut','Erlangen','Coburg','Hof','Ansbach','Würzburg Süd','Nürnberg Ost','München West','Ingolstadt Nord','Regensburg Süd'];
 // Artikel, Einheit, Verkaufspreis, Einkaufspreis, täglicher Grundbedarf, Haltbarkeit bei Anlieferung
