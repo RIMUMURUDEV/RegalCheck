@@ -23,4 +23,4 @@ RegalCheck.html im Browser öffnen. Keine Installation, kein Konto, keine extern
 
 **Wie würde ich die Qualität verbessern?** Eine simple Prognose für den gleichen Wochentag als Vergleich heranziehen und auf mehreren Zeitabschnitten prüfen. Lieferzeitpunkte, Aktionen und Abschriften getrennt erfassen.
 
-
+**Wie wirkt sich die Haltbarkeit auf die Bestellmenge aus?** Der Vorschlag berücksichtigt nur die ungedeckte Nachfrage bis zum Verfallsdatum innerhalb der Planwoche. Ein zusätzlicher Haltbarkeitstag erhöht die Menge nur dann, wenn an diesem Tag noch Bedarf besteht.

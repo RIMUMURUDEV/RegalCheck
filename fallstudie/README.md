@@ -1,7 +1,7 @@
 # Regalcheck
 **Wann ist ein Absatzrückgang ein schlechter Grund, weniger zu bestellen?**
 
-Analyse mit synthetischen Daten. Keine internen Handelsdaten. Der PDF-Bericht zeigt den Ausgangsfall. Ergebnisse einer neuen Analyse stehen in ergebnis.csv.
+Die Analyse verwendet synthetische Verkaufsdaten aus drei fiktiven Märkten. Der PDF-Bericht zeigt den Ausgangsfall. Ergebnisse einer neuen Analyse stehen in ergebnis.csv.
 
 ## Start
 Python ab 3.10, nur Standardbibliothek. In diesem Ordner ausführen (unter Windows bei Bedarf python durch py ersetzen).
