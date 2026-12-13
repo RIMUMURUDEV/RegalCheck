@@ -5,7 +5,8 @@ from unittest.mock import patch
 from openpyxl import Workbook, load_workbook
 import data
 from data import DAY, date, ROOT
-from forecast import forecast, plan
+from forecast import forecast
+from planning import plan, dispatch
 from app import app
 
 
@@ -87,6 +88,8 @@ class Integration(unittest.TestCase):
 
     def test_excel(self):
         w = Workbook()
+        w.create_sheet("Daten")
+        w.active = 1
         w.active.append(data.FIELDS)
         w.active.append(["A", "B", date(2026, 1, 1), 2, 3, 4, 0, 1, 2.1, 1, 4, 0, 1])
         out = io.BytesIO()
@@ -125,7 +128,6 @@ class Integration(unittest.TestCase):
 class Models(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.start = date(2026, 5, 1)
         cls.rows = [
             dict(
                 zip(
@@ -153,6 +155,34 @@ class Models(unittest.TestCase):
         self.assertEqual(len(self.f["scores"]), 4)
         self.assertEqual(self.f["best"], self.f["scores"][0]["name"])
         self.assertGreater(self.f["folds"], 1)
+
+    def test_holdout_is_separate(self):
+        cutoff = (self.start - 14 * DAY).isoformat()
+        changed = [
+            dict(row, sold=row["sold"] + 100) if row["day"] >= cutoff else row
+            for row in self.rows
+        ]
+        other = forecast(changed, self.start)
+        self.assertEqual(self.f["scores"], other["scores"])
+        self.assertEqual(self.f["best"], other["best"])
+        self.assertTrue(all(x["day"] < cutoff for x in other["tests"]))
+        self.assertAlmostEqual(
+            other["control"]["metrics"]["bias"],
+            self.f["control"]["metrics"]["bias"] - 100,
+        )
+
+    def test_short_history(self):
+        result = forecast(self.rows[-12:], self.start)
+        self.assertEqual(result["best"], "Moving Average")
+        self.assertIsNone(result["control"]["metrics"])
+
+    def test_fifo_expiration(self):
+        self.assertEqual(dispatch([(1, 5), (3, 7)], 0, 3), ([(3, 7)], 0, 2))
+        self.assertEqual(dispatch([(1, 5), (3, 7)], 0, 6), ([(3, 6)], 0, 0))
+
+    def test_reference_dates(self):
+        self.assertEqual(self.start, date(2026, 12, 18))
+        self.assertEqual(self.rows[0]["day"], "2024-12-18")
 
     def test_restrictions(self):
         for life in [1, 2, 6, 40]:

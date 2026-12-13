@@ -15,7 +15,7 @@ def features(d):
     ]
 
 
-def predict(train, dates):
+def predict(train, dates, *, alpha=0.25, trees=24):
     vals = [r["sold"] for r in train]
     X = [features(r["d"]) for r in train]
     target = [features(d) for d in dates]
@@ -27,11 +27,11 @@ def predict(train, dates):
     }
     if len(train) >= 14:
         for name, model in [
-            ("Ridge", Ridge(alpha=0.25)),
+            ("Ridge", Ridge(alpha=alpha)),
             (
                 "Random Forest",
                 RandomForestRegressor(
-                    n_estimators=24, min_samples_leaf=3, random_state=42
+                    n_estimators=trees, min_samples_leaf=3, random_state=42
                 ),
             ),
         ]:
@@ -39,37 +39,10 @@ def predict(train, dates):
     return {k: [max(0, round(float(x))) for x in v] for k, v in result.items()}
 
 
-def forecast(rows, start, choice="", calendar=None):
-    rows = [
-        dict(r, d=date.fromisoformat(r["day"]))
-        for r in rows
-        if r["day"] < start.isoformat()
-    ]
-    good = [r for r in rows if r["active"] and r["rest"] + r["waste"] > 0]
-    clean = [r for r in good if not r["promo"]]
-    if not clean:
-        return None
-    tests = []
-    for i in range(8, 0, -1):
-        cut = start - i * 7 * DAY
-        past = [r for r in clean if r["d"] < cut]
-        test = [r for r in clean if cut <= r["d"] < cut + 7 * DAY]
-        if len(past) < 14 or not test:
-            continue
-        forecasts = predict(past, [r["d"] for r in test])
-        for j, r in enumerate(test):
-            tests.append(
-                dict(
-                    day=r["day"],
-                    actual=r["sold"],
-                    fold=cut.isoformat(),
-                    **{k: v[j] for k, v in forecasts.items()},
-                )
-            )
-    dates = [start + i * DAY for i in range(7)]
-    future = predict(clean, dates)
+def score(tests, names):
+    """Fehler der jeweiligen Wochenprognose auf tatsächlich vergleichbaren Tagen."""
     scores = []
-    for k in future:
+    for k in names:
         if not tests:
             continue
         errors = np.array([r[k] - r["actual"] for r in tests], dtype=float)
@@ -86,8 +59,57 @@ def forecast(rows, start, choice="", calendar=None):
             )
         )
     scores.sort(key=lambda x: x["mae"])
+    return scores
+
+
+def forecast(rows, start, choice="", calendar=None, *, alpha=0.25, trees=24):
+    rows = [
+        dict(r, d=date.fromisoformat(r["day"]))
+        for r in rows
+        if r["day"] < start.isoformat()
+    ]
+    good = [r for r in rows if r["active"] and r["rest"] + r["waste"] > 0]
+    clean = [r for r in good if not r["promo"]]
+    if not clean:
+        return None
+    # Acht Auswahlwochen. Die letzten zwei Wochen haben keinen Einfluss auf die Modellwahl.
+    tests, holdout = [], []
+    boundary = start - 14 * DAY
+    for i in range(10, 2, -1):
+        cut = start - i * 7 * DAY
+        past = [r for r in clean if r["d"] < cut]
+        test = [r for r in clean if cut <= r["d"] < cut + 7 * DAY]
+        if len(past) < 14 or not test:
+            continue
+        forecasts = predict(past, [r["d"] for r in test], alpha=alpha, trees=trees)
+        for j, r in enumerate(test):
+            tests.append(
+                dict(
+                    day=r["day"],
+                    actual=r["sold"],
+                    fold=cut.isoformat(),
+                    **{k: v[j] for k, v in forecasts.items()},
+                )
+            )
+    dates = [start + i * DAY for i in range(7)]
+    future = predict(clean, dates, alpha=alpha, trees=trees)
+    scores = score(tests, future)
     best = scores[0]["name"] if scores else "Moving Average"
     selected = choice if choice in future else best
+    # Für die Kontrollwochen wird nur der vorab festgelegte Gewinner ausgewertet.
+    control_rows = [r for r in clean if r["d"] >= boundary]
+    if scores and control_rows:
+        frozen = predict(
+            [r for r in clean if r["d"] < boundary],
+            [r["d"] for r in control_rows],
+            alpha=alpha,
+            trees=trees,
+        )
+        holdout = [
+            {"actual": row["sold"], best: value}
+            for row, value in zip(control_rows, frozen[best])
+        ]
+    validation = score(holdout, [best])
     quality = next((x for x in scores if x["name"] == selected), {})
     elastic = -1.4
     estimated = False
@@ -118,12 +140,12 @@ def forecast(rows, start, choice="", calendar=None):
                 demand=v if active else 0,
                 active=active,
                 low=max(0, v - width)
-                if active and width != None
+                if active and width is not None
                 else 0
                 if not active
                 else None,
                 high=v + width
-                if active and width != None
+                if active and width is not None
                 else 0
                 if not active
                 else None,
@@ -132,6 +154,12 @@ def forecast(rows, start, choice="", calendar=None):
     return dict(
         days=days,
         tests=tests,
+        control=dict(
+            start=boundary.isoformat(),
+            end=(start - DAY).isoformat(),
+            n=len(holdout),
+            metrics=validation[0] if validation else None,
+        ),
         scores=scores,
         best=best,
         selected=selected,
@@ -142,134 +170,3 @@ def forecast(rows, start, choice="", calendar=None):
         std=quality.get("std", statistics.pstdev(r["sold"] for r in clean)),
         price=clean[-1]["price"],
     )
-
-
-def plan(f, last, params):
-    def number(k, default, lo=0, hi=10000000):
-        x = float(params.get(k, default))
-        if not lo <= x <= hi:
-            raise ValueError("Ungültiger Wert für " + k)
-        return x
-
-    def integer(*args):
-        x = number(*args)
-        if not x.is_integer():
-            raise ValueError("Ganze Stück oder Tage erforderlich")
-        return int(x)
-
-    life = last["life"]
-    stock = integer("stock", last["rest"])
-    age = integer("remaining", math.ceil(life / 2), 1, life)
-    lead = integer("lead", 0, 0, 6)
-    gap = integer("gap", 1, 1, 7)
-    pack = integer("pack", 6, 1)
-    minimum = integer("minimum", 6)
-    cap = integer("capacity", max(stock, 500), 1)
-    if stock > cap:
-        raise ValueError("Anfangsbestand über Kapazität")
-    fee = round(number("fee", 4) * 100)
-    budget = round(number("budget", 1500) * 100)
-    unit = round(f["price"] * (100 + number("change", 0, -25, 25)))
-    if not unit:
-        raise ValueError("Preis unter einem Cent")
-    cost = round(last["cost"] * 100)
-    safety = math.ceil(number("z", 1.65, 0, 4) * f["std"] * math.sqrt(max(1, lead)))
-    demand = [
-        round(d["demand"] * (unit / 100 / f["price"]) ** f["elastic"])
-        for d in f["days"]
-    ]
-    allowed = params.get("allowed", [True] * 7)
-    manual = params.get("manual")
-    if len(allowed) != 7 or manual is not None and len(manual) != 7:
-        raise ValueError("Sieben Tage erforderlich")
-    # Beam search over feasible arrivals, retaining multiple stock and cash states.
-    states = [(0, 0, -10, [(age, stock)] if stock else [], [])]
-    for i, need in enumerate(demand):
-        options = {}
-        for profit, spent, prev, batches, history in states:
-            opening = sum(q for t, q in batches)
-            limit = cap - opening
-            if cost:
-                limit = min(limit, (budget - spent - fee) // cost)
-            possible = (
-                i >= lead and i - prev >= gap and allowed[i] and spent + fee <= budget
-            )
-            amounts = {0}
-            if possible:
-                for j in range(i, min(7, i + life)):
-                    target = sum(demand[i : j + 1]) - opening
-                    for n in (target, target + safety, minimum, limit):
-                        amounts.update([n // pack * pack, math.ceil(n / pack) * pack])
-            if manual is not None:
-                q = manual[i]
-                if not isinstance(q, int) or q < 0 or (q and not possible):
-                    raise ValueError("Liefertermin prüfen")
-                amounts = {q}
-            for q in sorted(amounts):
-                if q and (q < minimum or q % pack or q > limit):
-                    continue
-                due = spent + (fee if q else 0) + cost * q
-                if due > budget:
-                    continue
-                remain = []
-                missing = need
-                waste = 0
-                for expiry, count in batches + ([(i + life, q)] if q else []):
-                    used = min(count, missing)
-                    missing -= used
-                    count -= used
-                    if expiry <= i + 1:
-                        waste += count
-                    elif count:
-                        remain.append((expiry, count))
-                sold = need - missing
-                rest = opening + q - sold - waste
-                margin = sold * (unit - cost) - waste * cost - (fee if q else 0)
-                row = dict(
-                    day=f["days"][i]["day"],
-                    opening=opening,
-                    delivery=q,
-                    demand=need,
-                    sold=sold,
-                    missing=missing,
-                    waste=waste,
-                    rest=rest,
-                    margin=margin / 100,
-                )
-                arrival = i if q else prev
-                key = (tuple(remain), arrival, due)
-                if key not in options or options[key][0] < profit + margin:
-                    options[key] = (
-                        profit + margin,
-                        due,
-                        arrival,
-                        remain,
-                        history + [row],
-                    )
-        if not options:
-            raise ValueError(
-                "Lieferplan verletzt Budget, Mindestmenge, Packgröße oder Kapazität"
-            )
-
-        def rank(state):
-            gain, paid, _, _, hist = state
-            penalty = sum(
-                min(safety, max(0, safety - r["rest"])) for r in hist if r["demand"]
-            )
-            return gain - penalty * max(1, unit - cost) * 0.08, -paid
-
-        states = sorted(options.values(), key=rank, reverse=True)[:100]
-    profit, spent, _, _, days = states[0]
-    return dict(
-        days=days,
-        margin=profit / 100,
-        spent=spent / 100,
-        unit=unit / 100,
-        safety=safety,
-        reorder=sum(demand[:lead]) + safety,
-        revenue=sum(x["sold"] for x in days) * unit / 100,
-        **{
-            k: sum(r[k] for r in days) for k in ["missing", "waste", "sold", "delivery"]
-        },
-    )
-

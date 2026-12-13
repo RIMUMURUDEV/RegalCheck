@@ -27,9 +27,12 @@ def opened(d):
     )
 
 
-def demo():
+DEMO_END = date(2026, 12, 18)  # Exklusive Grenze der Referenzreihe
+
+
+def demo(end=DEMO_END):
     rng = random.Random(127)
-    start = date.today() - 730 * DAY
+    start = end - 730 * DAY
     dates = [start + i * DAY for i in range(730)]
     calendar = [int(opened(d)) for d in dates]
     for s, shop in enumerate(CAT["stores"]):
