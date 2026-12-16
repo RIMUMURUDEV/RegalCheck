@@ -10,7 +10,7 @@
   </head>
   <body>
     <aside>
-      <div class="brand"><i data-lucide="package-check"></i>RegalCheck</div>
+      <div class="brand"><i data-lucide="barcode"></i>RegalCheck</div>
       <nav></nav>
     </aside>
     <main>
@@ -29,9 +29,9 @@
       <div id="view"></div>
     </main>
     <dialog id="modal">
-      <button onclick="modal.close()" style="float: right">Schließen</button>
+      <button data-action="close" style="float: right">Schließen</button>
       <div id="dialogBody"></div>
     </dialog>
-    <script src="/static/app.js"></script>
+    <script type="module" src="/static/app.js"></script>
   </body>
 </html>

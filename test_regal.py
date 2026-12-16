@@ -180,6 +180,12 @@ class Models(unittest.TestCase):
         self.assertEqual(dispatch([(1, 5), (3, 7)], 0, 3), ([(3, 7)], 0, 2))
         self.assertEqual(dispatch([(1, 5), (3, 7)], 0, 6), ([(3, 6)], 0, 0))
 
+    def test_published_example(self):
+        self.assertEqual(self.f["control"]["n"], 10)
+        self.assertEqual(self.f["control"]["metrics"]["mae"], 8.5)
+        self.assertEqual(self.f["best"], "Ridge")
+        self.assertEqual(sum(r["demand"] for r in self.f["days"]), 510)
+
     def test_reference_dates(self):
         self.assertEqual(self.start, date(2026, 12, 18))
         self.assertEqual(self.rows[0]["day"], "2024-12-18")

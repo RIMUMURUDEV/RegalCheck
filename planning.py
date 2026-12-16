@@ -28,7 +28,20 @@ def dispatch(batches, day, demand):
     return remaining, missing, waste
 
 
-def plan(f, last, params, *, beam_width=100, shortage_weight=0.08):
+def pack_candidates(demands, opening, safety, pack, minimum, limit):
+    """Prüfe volle Kartons knapp oberhalb und unterhalb jedes Bedarfs bis zum Verfall."""
+    from itertools import accumulate
+
+    targets = {minimum, limit}
+    for total in accumulate(demands):
+        targets.update((total - opening, total - opening + safety))
+    amounts = {0}
+    for target in targets:
+        amounts.update((target // pack * pack, math.ceil(target / pack) * pack))
+    return amounts
+
+
+def plan(forecast, last, params, *, beam_width=100, shortage_weight=0.08):
     """Bewerte zulässige Packmengen. Der Sicherheitsabschlag beeinflusst nur die Rangfolge."""
 
     def number(k, default, lo=0, hi=10000000):
@@ -45,75 +58,90 @@ def plan(f, last, params, *, beam_width=100, shortage_weight=0.08):
 
     life = last["life"]
     stock = integer("stock", last["rest"])
-    age = integer("remaining", math.ceil(life / 2), 1, life)
+    remaining_life = integer("remaining", math.ceil(life / 2), 1, life)
     lead = integer("lead", 0, 0, 6)
     gap = integer("gap", 1, 1, 7)
     pack = integer("pack", 6, 1)
     minimum = integer("minimum", 6)
-    cap = integer("capacity", max(stock, 500), 1)
-    if stock > cap:
+    capacity = integer("capacity", max(stock, 500), 1)
+    if stock > capacity:
         raise ValueError("Anfangsbestand über Kapazität")
     fee = round(number("fee", 4) * 100)
     budget = round(number("budget", 1500) * 100)
-    unit = round(f["price"] * (100 + number("change", 0, -25, 25)))
+    unit = round(forecast["price"] * (100 + number("change", 0, -25, 25)))
     if not unit:
         raise ValueError("Preis unter einem Cent")
     cost = round(last["cost"] * 100)
-    safety = math.ceil(number("z", 1.65, 0, 4) * f["std"] * math.sqrt(max(1, lead)))
+    safety = math.ceil(
+        number("z", 1.65, 0, 4) * forecast["std"] * math.sqrt(max(1, lead))
+    )
     demand = [
-        round(d["demand"] * (unit / 100 / f["price"]) ** f["elastic"])
-        for d in f["days"]
+        round(d["demand"] * (unit / 100 / forecast["price"]) ** forecast["elastic"])
+        for d in forecast["days"]
     ]
     allowed = params.get("allowed", [True] * 7)
     manual = params.get("manual")
     if len(allowed) != 7 or manual is not None and len(manual) != 7:
         raise ValueError("Sieben Tage erforderlich")
     # Je Tag nur die besten Alternativen behalten, damit die Suche begrenzt bleibt.
-    states = [State(0, 0, -10, [(age, stock)] if stock else [], [])]
+    states = [State(0, 0, -10, [(remaining_life, stock)] if stock else [], [])]
 
     def rank(state):
-        gain, paid, _, _, hist = state
+        gain, paid, _, _, history = state
         penalty = sum(
-            min(safety, max(0, safety - r["rest"])) for r in hist if r["demand"]
+            min(safety, max(0, safety - r["rest"])) for r in history if r["demand"]
         )
         return gain - penalty * max(1, unit - cost) * shortage_weight, -paid
 
-    for i, need in enumerate(demand):
+    for day_index, need in enumerate(demand):
         options = {}
-        for profit, spent, prev, batches, history in states:
-            opening = sum(q for t, q in batches)
-            limit = cap - opening
+        for profit, spent, previous_delivery, batches, history in states:
+            opening = sum(quantity for t, quantity in batches)
+            limit = capacity - opening
             if cost:
                 limit = min(limit, (budget - spent - fee) // cost)
             possible = (
-                i >= lead and i - prev >= gap and allowed[i] and spent + fee <= budget
+                day_index >= lead
+                and day_index - previous_delivery >= gap
+                and allowed[day_index]
+                and spent + fee <= budget
             )
             amounts = {0}
-            if possible:
-                for j in range(i, min(7, i + life)):
-                    target = sum(demand[i : j + 1]) - opening
-                    for n in (target, target + safety, minimum, limit):
-                        amounts.update([n // pack * pack, math.ceil(n / pack) * pack])
+            if possible and manual is None:
+                amounts = pack_candidates(
+                    demand[day_index : day_index + life],
+                    opening,
+                    safety,
+                    pack,
+                    minimum,
+                    limit,
+                )
             if manual is not None:
-                q = manual[i]
-                if not isinstance(q, int) or q < 0 or (q and not possible):
+                quantity = manual[day_index]
+                if (
+                    not isinstance(quantity, int)
+                    or quantity < 0
+                    or (quantity and not possible)
+                ):
                     raise ValueError("Liefertermin prüfen")
-                amounts = {q}
-            for q in sorted(amounts):
-                if q and (q < minimum or q % pack or q > limit):
+                amounts = {quantity}
+            for quantity in sorted(amounts):
+                if quantity and (
+                    quantity < minimum or quantity % pack or quantity > limit
+                ):
                     continue
-                due = spent + (fee if q else 0) + cost * q
+                due = spent + (fee if quantity else 0) + cost * quantity
                 if due > budget:
                     continue
-                arrivals = [(i + life, q)] if q else []
-                remain, missing, waste = dispatch(batches + arrivals, i, need)
+                arrivals = [(day_index + life, quantity)] if quantity else []
+                remain, missing, waste = dispatch(batches + arrivals, day_index, need)
                 sold = need - missing
-                rest = opening + q - sold - waste
-                margin = sold * (unit - cost) - waste * cost - (fee if q else 0)
+                rest = opening + quantity - sold - waste
+                margin = sold * (unit - cost) - waste * cost - (fee if quantity else 0)
                 row = dict(
-                    day=f["days"][i]["day"],
+                    day=forecast["days"][day_index]["day"],
                     opening=opening,
-                    delivery=q,
+                    delivery=quantity,
                     demand=need,
                     sold=sold,
                     missing=missing,
@@ -121,7 +149,7 @@ def plan(f, last, params, *, beam_width=100, shortage_weight=0.08):
                     rest=rest,
                     margin=margin / 100,
                 )
-                arrival = i if q else prev
+                arrival = day_index if quantity else previous_delivery
                 key = (tuple(remain), arrival, due)
                 candidate = State(
                     profit + margin,
