@@ -21,18 +21,24 @@ RegalCheck untersucht diese Frage in einer [Fallstudie mit Stundendaten](fallstu
 | Nachfrage schätzen | Vier Modelle werden in bis zu acht wöchentlichen Rücktests verglichen. Für jede Testwoche stehen nur frühere Verkäufe zum Training bereit. |
 | Lieferungen planen | Eine begrenzte Suche vergleicht Lieferpläne für sieben Tage unter Berücksichtigung von Haltbarkeit, Packgrößen, Budget und Lagerkapazität. |
 
-## Beispiel aus dem Rücktest
+## Welche Prognose hätte die Filiale gewählt?
 
-Für Vollmilch in Würzburg lagen vor dem 18. Dezember 2026 insgesamt 39 auswertbare Testtage vor. Der mittlere absolute Fehler (MAE) gibt an, um wie viele Packungen eine Tagesprognose im Durchschnitt vom tatsächlichen Absatz abwich.
+Für Vollmilch in Würzburg lagen vom 9. Oktober bis 3. Dezember 2026 insgesamt 39 vergleichbare Verkaufstage vor. Der mittlere absolute Fehler (MAE) misst die Abweichung der Tagesprognose vom Absatz.
 
 | Verfahren | MAE in Packungen |
 |---|---:|
-| **Ridge-Regression** | **8,64** |
-| Saisonale Vergleichsprognose | 9,03 |
-| Random Forest | 9,08 |
-| Gleitender Mittelwert | 13,72 |
+| **Ridge-Regression** | **8,769** |
+| Saisonale Vergleichsprognose | 8,795 |
+| Random Forest | 9,436 |
+| Gleitender Mittelwert | 14,667 |
 
-In diesem Beispiel wählte die Anwendung Ridge für die folgende Woche. Ausverkaufstage fehlen im Training, weil der Bestand die Verkäufe begrenzt. Dadurch kann die Prognose besonders hohe Nachfrage unterschätzen. Die Ergebnisse gelten für diesen synthetischen Testzeitraum.
+Ridge lag über alle 39 Tage zusammen nur eine Packung vor der saisonalen Vergleichsprognose. Für die Kontrolle vom 4. bis 17. Dezember blieb das gewählte Modell unverändert. An zehn auswertbaren Tagen wich es im Mittel um **8,50 Packungen** ab. Ausverkaufstage fehlen in beiden Zeiträumen. Das kann besonders hohe Nachfrage verdecken.
+
+## Was kostet ein längerer Lieferabstand?
+
+Bei Erdbeeren mit zwei Tagen Haltbarkeit stieg die simulierte Fehlmenge von 3 auf 24 Packungen, als der Mindestabstand von einem auf drei Tage wuchs. Der Ertrag nach Abschriften und Lieferkosten sank um 27,29 €. Bei drei Tagen Haltbarkeit blieben nur 2,95 € Unterschied.
+
+[Versuchsaufbau, Ergebnisse und Grenzen](docs/Versuche.md) · [Berechnung wiederholen](experiments.py)
 
 | Modellvergleich | Filialvergleich |
 |---|---|
@@ -45,6 +51,8 @@ In diesem Beispiel wählte die Anwendung Ridge für die folgende Woche. Ausverka
 3. Im Browser http://127.0.0.1:5087 öffnen, falls kein Fenster erscheint. Das Konsolenfenster während der Nutzung geöffnet lassen. Zum Beenden im Serverfenster Strg+C drücken.
 
 Die Anwendung läuft auf dem eigenen Rechner. Sie sendet keine Bestellungen. Die lokale SQLite-Datei regal.sqlite enthält die Daten und Szenarien unverschlüsselt. Zur Sicherung die Anwendung beenden und diese Datei kopieren. Browserfilter und Farbschema bleiben im lokalen Browserspeicher. Keine vertraulichen Unternehmensdaten ohne Freigabe verwenden.
+
+Die Demo umfasst bei einer Neuinstallation den 18.12.2024 bis 17.12.2026. Bestehende Datenbanken werden beim Update beibehalten. Die Referenzwerte lassen sich mit `python experiments.py` in der Projektumgebung unabhängig von der Datenbank prüfen.
 
 Für die vereinfachte Demonstration ohne Python steht [Version 1.0](offline/RegalCheck.html) bereit. Sie nutzt einen anderen Generator und feste Daten. Zahlen beider Versionen sind daher nicht direkt vergleichbar.
 
@@ -69,6 +77,7 @@ Ein bekannter Datensatzname ergänzt weitere Artikel, Filialen oder direkt ansch
 
 - [Technik, ER-Diagramm und Verfahren](docs/Technik.md)
 - [Prüfprotokoll](docs/Tests.md)
+- [Modellwahl, Preiswirkung und Lieferabstand](docs/Versuche.md)
 - [Präsentation als PDF](docs/RegalCheck-Vortrag.pdf) und [interaktive Fassung](static/vortrag.html)
 - [Stundenanalyse](fallstudie/Regalcheck.pdf)
 - [Filialvergleich](docs/Ansicht3.png), [Planung](docs/Ansicht4.png), [Rücktest](docs/Ansicht5.png), [ABC/XYZ](docs/Ansicht6.png)

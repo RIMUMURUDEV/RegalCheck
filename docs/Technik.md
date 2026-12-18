@@ -74,7 +74,11 @@ forecast.py verwendet alle Tage vor dem Prognosestart. Von und Bis filtern nur d
 
 Moving Average mittelt die letzten 28 brauchbaren Beobachtungen. Seasonal Naive verwendet die letzte vergleichbare Beobachtung des gleichen Wochentags, ersatzweise den Mittelwert. Ridge mit Alpha 0,25 und Random Forest mit 24 Bäumen verwenden Wochentag, Jahreszyklus und Zeittrend. Ab 14 Beobachtungen werden die Regressionsmodelle trainiert.
 
-Bis zu acht aufeinanderfolgende Wochen dienen dem Rücktest. Zu Beginn jeder Woche wird neu trainiert. Mindestens 14 frühere Beobachtungen sowie ein auswertbarer Testtag sind erforderlich. MAE mittelt absolute Fehler, RMSE ist die Wurzel des mittleren quadrierten Fehlers. WAPE teilt die Summe absoluter Fehler durch die tatsächliche Stückzahl. Bias mittelt Prognose minus Absatz. Das 90. Perzentil der absoluten Fehler liefert eine empirische Spanne. Die gleichen Wochen dienen der Modellauswahl. Ein unabhängiger Nachweis für künftige Genauigkeit steht aus.
+Die Modellauswahl umfasst maximal acht Wochen bis 14 Tage vor dem Prognosestart. Zu Beginn jeder Woche wird neu trainiert. Mindestens 14 frühere Beobachtungen sowie ein auswertbarer Testtag sind erforderlich. MAE mittelt absolute Fehler, RMSE ist die Wurzel des mittleren quadrierten Fehlers. WAPE teilt die Summe absoluter Fehler durch die tatsächliche Stückzahl. Bias mittelt Prognose minus Absatz. Das 90. Perzentil der absoluten Fehler liefert eine empirische Spanne.
+
+Für die letzten 14 Tage wird der Gewinner einmal mit den Daten vor diesem Fenster trainiert. Die Verkäufe im Kontrollfenster gehen weder in die Auswahl noch in dieses Training ein. Die Kontrollzeile bezieht sich auch bei manueller Auswahl auf den automatischen Gewinner. Ohne ausreichende Auswahl- oder Kontrolltage entfällt die Kennzahl. Erst für die operative Siebentageprognose stehen wieder alle geeigneten Tage vor dem Prognosestart zur Verfügung. Ein Test an realen Standorten steht aus.
+
+[Vergleich der Modellparameter und Planungsannahmen](Versuche.md)
 
 Die Preisschätzung verwendet logarithmierte Preise und Verkäufe sowie die Kalendermerkmale. Mindestanforderungen sind 50 verfügbare Öffnungstage mit positivem Absatz, zehn Aktionstage und drei Preisstufen. Bei ungeeigneten Daten oder Koeffizienten außerhalb von −4 bis −0,05 gilt die Annahme −1,4. Preisänderungen werden als Potenz des Preisverhältnisses simuliert. Aktionen können mit anderen Einflussgrößen zusammenfallen.
 
@@ -90,10 +94,17 @@ Die Suche prüft Mengen in Packschritten nahe kumulierten Bedarfen, Mindestmenge
 
 | Datei | Aufgabe |
 |---|---|
-| app.py | Lokaler HTTP-Dienst und Transaktionsgrenzen |
+| app.py | Lokaler HTTP-Dienst und Registrierung der Endpunkte |
+| database.py | SQLite-Verbindung und Transaktionsgrenzen pro Anfrage |
+| analysis_api.py | Historische Zeitfenster und Prognoseanfragen |
+| storage_api.py | Importe, Katalog und Szenarien |
 | data.py | Schema, Demo, Import, SQL-Auswertungen |
-| forecast.py | Training, Rücktest, Lieferplanung |
+| forecast.py | Modellwahl, Kontrolle und Wochenprognose |
+| planning.py | Chargen, Packgrößen und Suche nach Lieferplänen |
+| experiments.py | Reproduzierbare Parametervergleiche |
 | reports.py | Tabellenexport |
-| static/app.js | Navigation, Diagramme, Formulare und Ansichten |
+| static/app.js | Navigation, Zustand und Ereignisse |
+| static/ui.js | Diagramme, Tabellen und Formatierung |
+| static/sales.js, orders.js, records.js | Verkaufsanalyse, Planung und Datenverwaltung |
 | fallstudie/analyse.sql | Beginn und Dauer eines Leerstands |
 | test_regal.py und smoke.py | Automatische Fach- und Browserprüfungen |
